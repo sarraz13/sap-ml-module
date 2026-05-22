@@ -1,0 +1,33 @@
+{
+  "_version": "1.58.0",
+  "sap.app": {
+    "id": "anomaly.dashboard",
+    "type": "application",
+    "title": "Anomaly Dashboard",
+    "description": "Meter Reading Anomaly Detection",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "resources": "resources.json"
+  },
+  "sap.ui": {
+    "technology": "HTML5",
+    "icons": {
+      "icon": "sap-icon://alert"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": false
+    }
+  },
+  "sap.ui5": {
+    "dependencies": {
+      "minUI5Version": "1.100.0"
+    }
+  },
+  "sap.cloud": {
+    "public": true,
+    "service": "anomaly.dashboard"
+  }
+}

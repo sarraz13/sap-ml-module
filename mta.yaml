@@ -1,0 +1,23 @@
+_schema-version: "3.1"
+ID: anomaly-dashboard
+description: Meter Anomaly Detection Dashboard
+version: 1.0.0
+
+modules:
+  - name: anomaly-dashboard-deployer
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: anomaly-dashboard-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: .
+      requires: []
+
+resources:
+  - name: anomaly-dashboard-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host

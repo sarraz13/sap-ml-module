@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Anomaly Dashboard</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+:root{
+  --navy:#10243F;
+  --navy-light:#18365D;
+  --orange:#F28C28;
+  --bg:#F5F7FA;
+  --card:#FFFFFF;
+  --border:#E5E9F0;
+  --text:#1D2939;
+  --muted:#667085;
+  --danger:#C94B4B;
+  --warning:#D98E04;
+  --success:#1F7A4D;
+  --shadow:0 2px 8px rgba(16,36,63,0.06);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  font-family:Segoe UI, Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* HEADER */
+header{
+  background:var(--navy);
+  color:white;
+  padding:22px 36px;
+  border-bottom:4px solid var(--orange);
+}
+
+header h1{font-size:22px;}
+header p{font-size:13px;opacity:.8;margin-top:6px;}
+
+/* LAYOUT */
+.container{padding:28px 36px;}
+
+/* CARDS */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;
+  margin-bottom:20px;
+}
+
+.card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+
+.card-label{
+  font-size:12px;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+
+.card-value{
+  font-size:30px;
+  font-weight:700;
+  margin-top:10px;
+}
+
+.CRITIQUE{color:var(--danger);}
+.SUSPECT{color:var(--orange);}
+.ATTENTION{color:var(--warning);}
+.NORMAL{color:var(--success);}
+
+/* CHARTS */
+.charts{
+  display:grid;
+  grid-template-columns:320px 1fr;
+  gap:16px;
+  margin-bottom:20px;
+}
+
+.chart-box{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+
+/* TABLE */
+.table-box{
+  background:white;
+  border-radius:12px;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+
+.table-header{
+  padding:16px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+}
+
+.filters input,
+.filters select{
+  padding:8px;
+  border:1px solid var(--border);
+  border-radius:8px;
+}
+
+table{width:100%;border-collapse:collapse;}
+
+th{
+  text-align:left;
+  padding:12px;
+  font-size:12px;
+  color:var(--muted);
+  background:#f9fafb;
+}
+
+td{
+  padding:12px;
+  border-bottom:1px solid #f0f0f0;
+  font-size:13px;
+}
+
+/* BADGES */
+.badge{
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:600;
+}
+
+.badge.CRITIQUE{background:#ffe6e6;color:var(--danger);}
+.badge.SUSPECT{background:#fff1e2;color:var(--orange);}
+.badge.ATTENTION{background:#fff6d6;color:var(--warning);}
+.badge.NORMAL{background:#e7f7ee;color:var(--success);}
+
+/* PAGINATION */
+.pagination{
+  display:flex;
+  justify-content:space-between;
+  padding:14px;
+}
+
+button{
+  background:var(--navy);
+  color:white;
+  border:none;
+  padding:8px 14px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+button:disabled{opacity:.4;}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Anomaly Dashboard</h1>
+  <p id="subtitle">Loading...</p>
+</header>
+
+<div class="container">
+
+  <!-- CARDS -->
+  <div class="cards">
+    <div class="card"><div class="card-label">Critique</div><div id="critique" class="card-value CRITIQUE">0</div></div>
+    <div class="card"><div class="card-label">Suspect</div><div id="suspect" class="card-value SUSPECT">0</div></div>
+    <div class="card"><div class="card-label">Attention</div><div id="attention" class="card-value ATTENTION">0</div></div>
+    <div class="card"><div class="card-label">Normal</div><div id="normal" class="card-value NORMAL">0</div></div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts">
+    <div class="chart-box">
+      <canvas id="donut"></canvas>
+    </div>
+    <div class="chart-box">
+      <canvas id="bar"></canvas>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-box">
+
+    <div class="table-header">
+      <div>Details</div>
+      <div class="filters">
+        <select id="filter">
+          <option value="">All</option>
+          <option>CRITIQUE</option>
+          <option>SUSPECT</option>
+          <option>ATTENTION</option>
+          <option>NORMAL</option>
+        </select>
+        <input id="search" placeholder="Search EQUNR">
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>EQUNR</th>
+          <th>Date</th>
+          <th>Consommation</th>
+          <th>Probabilité</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody id="body"></tbody>
+    </table>
+
+    <div class="pagination">
+      <button id="prev">Prev</button>
+      <span id="page"></span>
+      <button id="next">Next</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+let data = [];
+let filtered = [];
+let page = 1;
+const size = 20;
+
+/* LOAD JSON */
+fetch('results1.json')
+.then(r => r.json())
+.then(d => {
+
+  data = Array.isArray(d) ? d : [];
+
+  if (!data.length) throw new Error("Empty dataset");
+
+  data.sort((a,b)=>
+    (b.PROBA_ANOMALIE||0)-(a.PROBA_ANOMALIE||0)
+  );
+
+  document.getElementById('subtitle').innerText =
+    data.length + " relevés analysés";
+
+  updateCards();
+  drawCharts();
+  applyFilters();
+
+});
+
+/* CARDS */
+function updateCards(){
+  const c = {CRITIQUE:0,SUSPECT:0,ATTENTION:0,NORMAL:0};
+
+  data.forEach(r=>{
+    const k = (r.STATUT||"NORMAL").toUpperCase();
+    c[k] = (c[k]||0)+1;
+  });
+
+  Object.keys(c).forEach(k=>{
+    document.getElementById(k.toLowerCase()).innerText = c[k];
+  });
+}
+
+/* CHARTS */
+function drawCharts(){
+
+  const c = {CRITIQUE:0,SUSPECT:0,ATTENTION:0,NORMAL:0};
+
+  data.forEach(r=>{
+    const k = (r.STATUT||"NORMAL").toUpperCase();
+    c[k]++;
+  });
+
+  new Chart(document.getElementById('donut'),{
+    type:'doughnut',
+    data:{
+      labels:Object.keys(c),
+      datasets:[{
+        data:Object.values(c),
+        backgroundColor:['#C94B4B','#F28C28','#D98E04','#1F7A4D']
+      }]
+    }
+  });
+
+  const grouped = {};
+
+  data.forEach(r=>{
+    if(r.STATUT==="CRITIQUE"||r.STATUT==="SUSPECT"){
+      grouped[r.EQUNR]=(grouped[r.EQUNR]||0)+1;
+    }
+  });
+
+  const top = Object.entries(grouped)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,10);
+
+  new Chart(document.getElementById('bar'),{
+    type:'bar',
+    data:{
+      labels:top.map(x=>x[0]),
+      datasets:[{
+        data:top.map(x=>x[1]),
+        backgroundColor:'#10243F'
+      }]
+    }
+  });
+
+}
+
+/* FILTER */
+function applyFilters(){
+
+  const f = document.getElementById('filter').value;
+  const s = document.getElementById('search').value.toLowerCase();
+
+  filtered = data.filter(r=>{
+    return (!f || r.STATUT===f) &&
+           (!s || String(r.EQUNR).includes(s));
+  });
+
+  page=1;
+  render();
+}
+
+/* TABLE */
+function render(){
+
+  const start=(page-1)*size;
+  const slice=filtered.slice(start,start+size);
+
+  document.getElementById('body').innerHTML=
+  slice.map(r=>`
+    <tr>
+      <td>${r.EQUNR}</td>
+      <td>${r.ADAT}</td>
+      <td>${r.CONSOMMATION}</td>
+      <td>${(r.PROBA_ANOMALIE*100).toFixed(1)}%</td>
+      <td><span class="badge ${r.STATUT}">${r.STATUT}</span></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('page').innerText=
+    `${page} / ${Math.ceil(filtered.length/size)}`;
+
+  document.getElementById('prev').disabled=page===1;
+  document.getElementById('next').disabled=start+size>=filtered.length;
+}
+
+/* EVENTS */
+document.getElementById('filter').onchange=applyFilters;
+document.getElementById('search').oninput=applyFilters;
+
+document.getElementById('prev').onclick=()=>{page--;render();};
+document.getElementById('next').onclick=()=>{page++;render();};
+
+</script>
+
+</body>
+</html>

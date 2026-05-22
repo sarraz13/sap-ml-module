@@ -1,0 +1,8 @@
+specVersion: "3.0"
+metadata:
+  name: anomaly-dashboard-app
+type: application
+resources:
+  configuration:
+    paths:
+      webapp: webapp

@@ -1,0 +1,7 @@
+applications:
+  - name: anomaly-dashboard
+    memory: 64M
+    buildpacks:
+      - staticfile_buildpack
+    path: dashboard/webapp
+    random-route: true
