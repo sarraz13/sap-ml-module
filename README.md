@@ -1,0 +1,1 @@
+To deploy, run mbt build and cf push (local)
